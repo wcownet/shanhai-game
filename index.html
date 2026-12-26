@@ -3,105 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>山海｜山海經文字冒險 RPG</title>
+  <title>山海 — 文字冒險 RPG</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="app-header">
+  <header class="topbar">
     <div class="brand">
       <h1>山海</h1>
-      <span class="subtitle">南山經・博物考據行紀</span>
+      <span class="subtitle">五藏山經與海內外經文字冒險</span>
     </div>
-    <div class="player-bar" id="playerBar">
-      <span id="hudName">未名旅人</span>
-      <span id="hudElement" class="badge">木</span>
-      <span id="hudOrigin" class="badge muted">採藥人</span>
-      <span id="hudHp">氣血 100/100</span>
-      <span id="hudStamina">體力 60/60</span>
-      <span id="hudRep">聲望 0</span>
-    </div>
-    <div class="header-actions">
-      <button id="btnSettings" class="btn-ghost">存檔管理</button>
+    <div id="status-bar" class="status-bar" aria-live="polite"></div>
+    <div class="topbar-actions">
+      <button id="btn-open-create" type="button">重塑行者</button>
     </div>
   </header>
 
-  <nav class="tabs" id="navTabs">
-    <button class="tab active" data-tab="explore">輿圖探索</button>
-    <button class="tab" data-tab="bag">行囊與煉製</button>
-    <button class="tab" data-tab="beasts">異獸契靈</button>
-    <button class="tab" data-tab="cave">洞府建設</button>
-    <button class="tab" data-tab="tribes">四方氏族</button>
-    <button class="tab" data-tab="scrolls">殘卷考據</button>
-    <button class="tab" data-tab="codex">山海圖鑑</button>
+  <nav class="tab-nav" aria-label="主功能分頁">
+    <button type="button" data-tab="explore" class="active">探索測繪</button>
+    <button type="button" data-tab="inventory">行囊</button>
+    <button type="button" data-tab="craft">煉製</button>
+    <button type="button" data-tab="cave">洞府</button>
+    <button type="button" data-tab="save">存檔</button>
   </nav>
 
-  <main class="container">
-    <section id="tabContent"></section>
-    <aside class="log-panel">
-      <div class="log-header">
-        <h3>行紀日誌</h3>
-        <button id="btnClearLog" class="btn-small">清空</button>
+  <main class="layout">
+    <section class="main-panel">
+      <div id="tab-explore" class="tab-panel active"></div>
+      <div id="tab-inventory" class="tab-panel"></div>
+      <div id="tab-craft" class="tab-panel"></div>
+      <div id="tab-cave" class="tab-panel"></div>
+
+      <div id="tab-save" class="tab-panel">
+        <div class="card">
+          <h3>存檔匯出／匯入</h3>
+          <div class="actions">
+            <button id="btn-export-save" type="button">匯出 JSON</button>
+            <button id="btn-import-save" type="button">匯入 JSON</button>
+          </div>
+          <textarea
+            id="save-io-area"
+            rows="10"
+            placeholder="點擊「匯出 JSON」產生存檔，或貼上存檔 JSON 後點擊「匯入 JSON」。"
+          ></textarea>
+        </div>
       </div>
-      <div id="logArea" class="log-area"></div>
+    </section>
+
+    <aside class="log-panel" aria-label="行旅日誌">
+      <h2>行旅日誌</h2>
+      <ul id="log-list" class="log-list"></ul>
     </aside>
   </main>
 
-  <!-- 角色創建彈窗 -->
-  <div id="originModal" class="modal hidden">
-    <div class="modal-card wide">
-      <h2>初入山海・創建角色</h2>
-      <p class="muted-text">請定下道號、五行命格與出身背景，開啟你的南山經考據之行。</p>
-
-      <div class="form-row">
-        <label for="charNameInput">道號（名稱）</label>
-        <input id="charNameInput" type="text" maxlength="12" placeholder="例：青囊子" value="山海行者" />
-      </div>
-
-      <div class="form-row">
-        <label>五行命格（剋制異獸屬性時傷害 +15%）</label>
-        <div class="element-picker" id="elementPicker">
-          <button type="button" class="el-btn" data-el="金">金</button>
-          <button type="button" class="el-btn active" data-el="木">木</button>
-          <button type="button" class="el-btn" data-el="水">水</button>
-          <button type="button" class="el-btn" data-el="火">火</button>
-          <button type="button" class="el-btn" data-el="土">土</button>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <label>出身背景</label>
-        <div id="originList" class="card-grid two"></div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="btnConfirmOrigin" class="btn-primary">踏入山海</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 存檔管理彈窗 -->
-  <div id="settingsModal" class="modal hidden">
+  <div id="create-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
     <div class="modal-card">
-      <div class="modal-head">
-        <h2>存檔管理</h2>
-        <button id="btnCloseSettings" class="btn-small">關閉</button>
-      </div>
+      <h2 id="create-title">創建山海行者</h2>
+      <form id="create-char-form">
+        <label>
+          名諱
+          <input type="text" name="name" maxlength="20" placeholder="山海行者" />
+        </label>
 
-      <div class="settings-block" style="border-top:none; padding-top:0; margin-top:0;">
-        <p class="muted-text">遊戲進度會自動保存在本機瀏覽器中；跨裝置遊玩可透過匯出／匯入 JSON 存檔接續進度。</p>
-        <div class="btn-row">
-          <button id="btnExportSave" class="btn-primary">匯出 JSON 存檔</button>
-          <label class="btn-ghost file-label">
-            匯入 JSON 存檔
-            <input id="importSaveInput" type="file" accept=".json" hidden />
-          </label>
-          <button id="btnResetGame" class="btn-danger">重置並重創角色</button>
+        <label>
+          出身
+          <select id="origin-select" name="originId"></select>
+        </label>
+
+        <label>
+          五行
+          <select name="element">
+            <option value="木">木</option>
+            <option value="火">火</option>
+            <option value="土">土</option>
+            <option value="金">金</option>
+            <option value="水">水</option>
+          </select>
+        </label>
+
+        <div class="actions">
+          <button type="submit">開始行旅</button>
+          <button id="btn-close-create" type="button">取消</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
-  <script src="data.js"></script>
+  <script src="data/index.js"></script>
   <script src="game.js"></script>
+  <script>
+    (() => {
+      const modal = document.getElementById("create-modal");
+      const openBtn = document.getElementById("btn-open-create");
+      const closeBtn = document.getElementById("btn-close-create");
+
+      openBtn?.addEventListener("click", () => modal?.classList.add("open"));
+      closeBtn?.addEventListener("click", () => modal?.classList.remove("open"));
+
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
